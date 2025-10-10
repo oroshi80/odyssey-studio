@@ -134,7 +134,7 @@ const toggleCursor = () => {
   localStorage.setItem('custom-cursor-enabled', String(customCursorEnabled.value))
 
   // Dispatch custom event to App.vue
-  window.dispatchEvent(
+  globalThis.dispatchEvent(
     new CustomEvent('toggle-custom-cursor', {
       detail: { enabled: customCursorEnabled.value },
     }),
@@ -149,7 +149,7 @@ const toggleChromaticAberration = () => {
   )
 
   // Dispatch custom event to App.vue
-  window.dispatchEvent(
+  globalThis.dispatchEvent(
     new CustomEvent('toggle-chromatic-aberration', {
       detail: { enabled: customChromaticAberrationEnabled.value },
     }),

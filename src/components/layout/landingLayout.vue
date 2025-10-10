@@ -33,7 +33,7 @@ const checkTheme = () => {
   isDark.value =
     htmlElement.classList.contains('dark') ||
     (!htmlElement.classList.contains('light') &&
-      window.matchMedia('(prefers-color-scheme: dark)').matches)
+      globalThis.matchMedia('(prefers-color-scheme: dark)').matches)
 }
 
 const generateBinary = () => {
@@ -44,18 +44,18 @@ const generateBinary = () => {
   binaryChars.value = chars
 }
 
-const getMatrixChars = () => {
-  const chars = []
-  for (let i = 0; i < 15; i++) {
-    chars.push(
-      Math.random() > 0.5
-        ? Math.random() > 0.5
-          ? '1'
-          : '0'
-        : String.fromCharCode(65 + Math.floor(Math.random() * 26)),
-    )
+const getRandomMatrixChar = (): string => {
+  const rand = Math.random()
+
+  if (rand > 0.5) {
+    return Math.random() > 0.5 ? '1' : '0'
   }
-  return chars.join('\n')
+
+  return String.fromCodePoint(65 + Math.floor(Math.random() * 26))
+}
+
+const getMatrixChars = (): string => {
+  return Array.from({ length: 15 }, getRandomMatrixChar).join('\n')
 }
 
 // Computed styles based on theme
@@ -78,7 +78,7 @@ const themeColors = computed(() => {
 })
 
 onMounted(() => {
-  window.addEventListener('scroll', handleScroll)
+  globalThis.addEventListener('scroll', handleScroll)
 
   // Initial theme check
   checkTheme()
@@ -91,7 +91,7 @@ onMounted(() => {
   })
 
   // Watch for system theme changes
-  const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
+  const mediaQuery = globalThis.matchMedia('(prefers-color-scheme: dark)')
   mediaQuery.addEventListener('change', checkTheme)
 
   // Generate matrix columns
@@ -117,7 +117,7 @@ onMounted(() => {
 })
 
 onUnmounted(() => {
-  window.removeEventListener('scroll', handleScroll)
+  globalThis.removeEventListener('scroll', handleScroll)
 })
 </script>
 
@@ -184,9 +184,6 @@ onUnmounted(() => {
 
     <!-- RGB Chromatic Aberration -->
     <div class="chromatic-aberration" :class="{ 'dark-mode': isDark }"></div>
-
-    <!-- Blinking Cursor -->
-    <!-- <div class="cursor-indicator" :class="{ 'dark-mode': isDark }">█</div> -->
 
     <!-- CRT Bezel Corner Decorations -->
     <div class="crt-bezel top-left" :class="{ 'dark-mode': isDark }"></div>

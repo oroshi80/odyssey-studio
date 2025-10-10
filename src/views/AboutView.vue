@@ -11,11 +11,12 @@ const sections = ref([
 
 onMounted(() => {
   document.title = 'Odyssey Studio | About'
-  sections.value.forEach((section, index) => {
+
+  for (let i = 0; i < sections.value.length; i++) {
     setTimeout(() => {
-      section.visible = true
-    }, index * 200)
-  })
+      sections.value[i].visible = true
+    }, i * 200)
+  }
 })
 </script>
 
@@ -175,5 +176,3 @@ onMounted(() => {
     </div>
   </main>
 </template>
-
-<style scoped></style>

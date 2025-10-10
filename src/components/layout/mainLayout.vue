@@ -160,14 +160,18 @@ const generateBinary = () => {
   binaryChars.value = Array.from({ length: 200 }, () => (Math.random() > 0.5 ? '1' : '0'))
 }
 
+const getRandomMatrixChar = (): string => {
+  const rand = Math.random()
+
+  if (rand > 0.5) {
+    return Math.random() > 0.5 ? '1' : '0'
+  }
+
+  return String.fromCodePoint(65 + Math.floor(Math.random() * 26))
+}
+
 const getMatrixChars = (): string => {
-  return Array.from({ length: 15 }, () =>
-    Math.random() > 0.5
-      ? Math.random() > 0.5
-        ? '1'
-        : '0'
-      : String.fromCharCode(65 + Math.floor(Math.random() * 26)),
-  ).join('\n')
+  return Array.from({ length: 15 }, getRandomMatrixChar).join('\n')
 }
 
 // Computed styles based on theme
@@ -317,9 +321,6 @@ const scrollToTop = () => {
         >
       </div>
     </div>
-
-    <!-- Blinking Cursor -->
-    <!-- <div class="cursor-indicator" :class="{ 'dark-mode': isDark }">█</div> -->
 
     <!-- CRT Bezel Corner Decorations -->
     <div class="crt-bezel top-left" :class="{ 'dark-mode': isDark }"></div>
@@ -651,7 +652,6 @@ const scrollToTop = () => {
 
 /* Cursor Indicator */
 .cursor-indicator {
-  /* position: fixed; */
   top: 6rem;
   left: 2rem;
   z-index: 40;

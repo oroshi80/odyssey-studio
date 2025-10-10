@@ -1,5 +1,6 @@
 <template>
   <div>
+    <Toaster theme="system" richColors />
     <!-- Main cursor - only shown if enabled -->
     <div
       v-if="cursorEnabled"
@@ -50,6 +51,9 @@
 import { ref, onMounted, onBeforeUnmount, watch } from 'vue'
 import { RouterView } from 'vue-router'
 
+import { Toaster } from 'vue-sonner'
+import 'vue-sonner/style.css'
+
 const cursorPos = ref({ x: 0, y: 0 })
 const trailPoints = ref<Array<{ x: number; y: number }>>([])
 const trailLines = ref<Array<{ id: number; path: string; opacity: number }>>([])
@@ -70,7 +74,7 @@ onMounted(() => {
     savedChromaticAberration === null ? true : savedChromaticAberration === 'true'
 
   updateTheme()
-  window.addEventListener('mousemove', handleMouseMove)
+  globalThis.addEventListener('mousemove', handleMouseMove)
 
   // Watch for theme changes
   const observer = new MutationObserver(updateTheme)
@@ -84,8 +88,8 @@ onMounted(() => {
   }, 50)
 
   // Listen for toggle events
-  window.addEventListener('toggle-custom-cursor', handleCursorToggle as EventListener)
-  window.addEventListener(
+  globalThis.addEventListener('toggle-custom-cursor', handleCursorToggle as EventListener)
+  globalThis.addEventListener(
     'toggle-chromatic-aberration',
     handleChromaticAberrationToggle as EventListener,
   )
@@ -94,9 +98,9 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
-  window.removeEventListener('mousemove', handleMouseMove)
-  window.removeEventListener('toggle-custom-cursor', handleCursorToggle as EventListener)
-  window.removeEventListener(
+  globalThis.removeEventListener('mousemove', handleMouseMove)
+  globalThis.removeEventListener('toggle-custom-cursor', handleCursorToggle as EventListener)
+  globalThis.removeEventListener(
     'toggle-chromatic-aberration',
     handleChromaticAberrationToggle as EventListener,
   )
@@ -157,53 +161,64 @@ const updateTheme = () => {
 const handleMouseMove = (e: MouseEvent) => {
   const newPos = { x: e.clientX, y: e.clientY }
   const oldPos = cursorPos.value
-
   cursorPos.value = newPos
 
   if (!cursorEnabled.value) return
 
-  // Add new point to trail
-  trailPoints.value.push(newPos)
+  updateTrailPoints(newPos)
+  createTrailLine(newPos, oldPos)
+}
 
-  // Keep last 20 points for smooth lines
+const updateTrailPoints = (newPos: { x: number; y: number }) => {
+  trailPoints.value.push(newPos)
   if (trailPoints.value.length > 20) {
     trailPoints.value.shift()
   }
+}
 
-  // Create line segments from recent movement
-  if (trailPoints.value.length >= 2) {
-    const distance = Math.sqrt(Math.pow(newPos.x - oldPos.x, 2) + Math.pow(newPos.y - oldPos.y, 2))
+const createTrailLine = (newPos: { x: number; y: number }, oldPos: { x: number; y: number }) => {
+  if (trailPoints.value.length < 2) return
 
-    // Only create lines when moving (not when stationary)
-    if (distance > 2) {
-      const linePoints = trailPoints.value.slice(-8) // Last 8 points for smooth curve
+  const distance = calculateDistance(newPos, oldPos)
 
-      if (linePoints.length >= 2) {
-        // Create smooth path using quadratic curves
-        let path = `M ${linePoints[0].x} ${linePoints[0].y}`
+  // Only create lines when moving (not when stationary)
+  if (distance <= 2) return
 
-        for (let i = 1; i < linePoints.length - 1; i++) {
-          const xc = (linePoints[i].x + linePoints[i + 1].x) / 2
-          const yc = (linePoints[i].y + linePoints[i + 1].y) / 2
-          path += ` Q ${linePoints[i].x} ${linePoints[i].y} ${xc} ${yc}`
-        }
+  const linePoints = trailPoints.value.slice(-8)
+  if (linePoints.length < 2) return
 
-        // Add final point
-        const lastPoint = linePoints[linePoints.length - 1]
-        path += ` L ${lastPoint.x} ${lastPoint.y}`
+  const path = buildSmoothPath(linePoints)
+  addTrailLine(path)
+}
 
-        trailLines.value.push({
-          id: Date.now() + Math.random(),
-          path,
-          opacity: 0.8,
-        })
+const calculateDistance = (pos1: { x: number; y: number }, pos2: { x: number; y: number }) => {
+  return Math.sqrt(Math.pow(pos1.x - pos2.x, 2) + Math.pow(pos1.y - pos2.y, 2))
+}
 
-        // Limit number of active lines
-        if (trailLines.value.length > 8) {
-          trailLines.value.shift()
-        }
-      }
-    }
+const buildSmoothPath = (linePoints: Array<{ x: number; y: number }>) => {
+  let path = `M ${linePoints[0].x} ${linePoints[0].y}`
+
+  for (let i = 1; i < linePoints.length - 1; i++) {
+    const xc = (linePoints[i].x + linePoints[i + 1].x) / 2
+    const yc = (linePoints[i].y + linePoints[i + 1].y) / 2
+    path += ` Q ${linePoints[i].x} ${linePoints[i].y} ${xc} ${yc}`
+  }
+
+  const lastPoint = linePoints[linePoints.length - 1]
+  path += ` L ${lastPoint.x} ${lastPoint.y}`
+
+  return path
+}
+
+const addTrailLine = (path: string) => {
+  trailLines.value.push({
+    id: Date.now() + Math.random(),
+    path,
+    opacity: 0.8,
+  })
+
+  if (trailLines.value.length > 8) {
+    trailLines.value.shift()
   }
 }
 </script>
