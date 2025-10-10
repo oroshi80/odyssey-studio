@@ -50,7 +50,6 @@ const typeCommand = async (command: string, delay = 40) => {
 }
 
 const executeCommand = async () => {
-  // const randomCommand = commands[Math.floor(Math.random() * commands.length)]
   const randomCommand = commands[secureRandomInt(commands.length)]
 
   // Type the command after the prompt
@@ -101,11 +100,9 @@ const executeCommand = async () => {
   }
 
   // Wait before next command
-  // await new Promise((resolve) => setTimeout(resolve, 3000 + Math.random() * 4000))
   await new Promise((resolve) => setTimeout(resolve, 3000 + secureRandom() * 4000))
 
   // Sometimes clear the screen
-  // if (Math.random() > 0.7) {
   if (secureRandom() > 0.7) {
     // Type clear command (the prompt is already there)
     const promptLine = terminalLines.value.find((line) => line.type === 'prompt')

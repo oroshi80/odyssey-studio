@@ -6,6 +6,15 @@ export interface TerminalCmd {
 
 // -------------------------
 // Dynamic helpers
+// Returns a number in [0, 1)
+const secureRandom = (): number => {
+  const array = new Uint32Array(1)
+  window.crypto.getRandomValues(array)
+  return array[0] / (0xffffffff + 1)
+}
+
+// Returns an integer in [0, max)
+const secureRandomInt = (max: number): number => Math.floor(secureRandom() * max)
 
 // CMD date
 function getDateString() {
@@ -28,11 +37,11 @@ function getDateString() {
 function getUptimeString() {
   const now = new Date()
   const timeStr = now.toLocaleTimeString('en-GB', { hour12: false })
-  const days = Math.floor(Math.random() * 100) + 1
-  const hours = Math.floor(Math.random() * 24)
-  const mins = Math.floor(Math.random() * 60)
-  const users = Math.floor(Math.random() * 10) + 1
-  const randLoad = () => (Math.random() * 2).toFixed(2)
+  const days = secureRandomInt(100) + 1
+  const hours = secureRandomInt(24)
+  const mins = secureRandomInt(60)
+  const users = secureRandomInt(10) + 1
+  const randLoad = () => (secureRandom() * 2).toFixed(2)
   return `${timeStr} up ${days} days, ${hours}:${mins
     .toString()
     .padStart(2, '0')}, ${users} users, load average: ${randLoad()}, ${randLoad()}, ${randLoad()}`
@@ -41,10 +50,10 @@ function getUptimeString() {
 // CMD free -h (Memory)
 function getMemoryStats() {
   const total = 196
-  const used = Math.floor(Math.random() * 80) + 20
+  const used = secureRandomInt(80) + 20
   const free = total - used
   const swapTotal = 32
-  const swapUsed = Math.floor(Math.random() * 5)
+  const swapUsed = secureRandomInt(5)
   const swapFree = swapTotal - swapUsed
   return `               total        used        free      shared  buff/cache   available
 Mem:           ${total}Gi       ${used}Gi      ${free}Gi       1.2Gi       30Gi       ${free + 30}Gi
@@ -70,8 +79,8 @@ MiB Swap:  32768.0 total,  32768.0 free,      0.0 used. 178432.0 avail Mem
 
 // CMD vmstat 1 5
 function getVmstat() {
-  const r = () => Math.floor(Math.random() * 5)
-  const b = () => Math.floor(Math.random() * 2)
+  const r = () => secureRandomInt(5)
+  const b = () => secureRandomInt(2)
   const free = 18600000
   const buff = 1060000
   const cache = 37760000
