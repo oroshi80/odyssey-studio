@@ -15,6 +15,14 @@ export function useTerminalEffects() {
   let binaryInterval: number | undefined
   let scanlineAnimationFrame: number | null = null
 
+  // Secure random replacement for Math.random()
+  const secureRandom = (): number => {
+    const array = new Uint32Array(1);
+    window.crypto.getRandomValues(array);
+    return array[0] / (0xffffffff + 1); // normalize to [0,1)
+  };
+
+
   const handleScroll = () => {
     const currentScrollY = window.scrollY
     scrolled.value = currentScrollY > 10
@@ -102,8 +110,8 @@ export function useTerminalEffects() {
     matrixColumns.value = Array.from({ length: 30 }, (_, i) => ({
       id: i,
       left: `${(i / 30) * 100}%`,
-      duration: 3 + Math.random() * 2,
-      delay: Math.random() * 2,
+      duration: 3 + secureRandom() * 2, // secure instead of Math.random()
+      delay: secureRandom() * 2,        // secure instead of Math.random()
       chars: getMatrixChars(),
     }))
 
@@ -111,6 +119,7 @@ export function useTerminalEffects() {
     binaryInterval = setInterval(generateBinary, 3000)
     scanlineAnimationFrame = requestAnimationFrame(animateScanline)
   }
+
 
   const cleanupEffects = () => {
     globalThis.removeEventListener('scroll', handleScroll)
