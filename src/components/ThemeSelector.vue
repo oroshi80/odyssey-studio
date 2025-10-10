@@ -123,7 +123,8 @@ const applyColorTheme = (colorName: string) => {
   root.style.setProperty('--ring', values.ring)
   root.style.setProperty('--sidebar-primary', values.primary)
   root.style.setProperty('--sidebar-ring', values.ring)
-  root.setAttribute('data-theme-color', colorName)
+  // root.setAttribute('data-theme-color', colorName)
+  root.dataset.themeColor = colorName
 }
 
 // ------------------------------

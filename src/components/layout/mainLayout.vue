@@ -153,7 +153,7 @@ const checkTheme = () => {
   isDark.value =
     htmlElement.classList.contains('dark') ||
     (!htmlElement.classList.contains('light') &&
-      window.matchMedia('(prefers-color-scheme: dark)').matches)
+      globalThis.matchMedia('(prefers-color-scheme: dark)').matches)
 }
 
 const generateBinary = () => {
@@ -204,14 +204,14 @@ const animateScanline = () => {
 }
 
 onMounted(() => {
-  window.addEventListener('scroll', handleScroll)
+  globalThis.addEventListener('scroll', handleScroll)
   checkTheme()
 
   // Observe theme changes
   const observer = new MutationObserver(checkTheme)
   observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
 
-  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', checkTheme)
+  globalThis.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', checkTheme)
 
   // Initialize matrix
   matrixColumns.value = Array.from({ length: 30 }, (_, i) => ({
@@ -236,7 +236,7 @@ onMounted(() => {
 })
 
 onUnmounted(() => {
-  window.removeEventListener('scroll', handleScroll)
+  globalThis.removeEventListener('scroll', handleScroll)
   // Clean up intervals and animations
   if (binaryInterval.value) {
     clearInterval(binaryInterval.value)
@@ -247,7 +247,7 @@ onUnmounted(() => {
 })
 
 const scrollToTop = () => {
-  window.scrollTo({ top: 0, behavior: 'smooth' })
+  globalThis.scrollTo({ top: 0, behavior: 'smooth' })
 }
 </script>
 
