@@ -20,7 +20,7 @@ const terminalLineCounter = ref(0)
 // Returns a number in [0, 1)
 const secureRandom = (): number => {
   const array = new Uint32Array(1)
-  window.crypto.getRandomValues(array)
+  globalThis.crypto.getRandomValues(array)
   return array[0] / (0xffffffff + 1)
 }
 const secureRandomInt = (max: number): number => Math.floor(secureRandom() * max)
