@@ -4,6 +4,7 @@ import NavBar from '@/components/NavBar.vue'
 import FooterPage from '@/components/FooterPage.vue'
 import { Icon } from '@iconify/vue'
 import { commands } from '@/utils/TerminalCmd'
+import BaseTerminalLayout from '@/components/layout/BaseTerminalLayout.vue'
 
 // Theme detection - checks for dark mode
 const isDark = ref(false)
@@ -264,352 +265,73 @@ const scrollToTop = () => {
 </script>
 
 <template>
-  <div
-    id="top"
-    class="min-h-screen flex flex-col relative overflow-hidden transition-colors duration-500"
-    :class="isDark ? 'bg-black' : 'bg-[#f5e6d3]'"
-    :style="{
-      '--primary-color': themeColors.primary,
-      '--primary-rgb': themeColors.primaryRgb,
-      '--bg-color': themeColors.bg,
-    }"
-  >
-    <!-- CRT Screen Effect -->
-    <div class="crt-screen" :class="{ 'dark-mode': isDark }"></div>
-
-    <!-- CRT Scanline -->
+  <BaseTerminalLayout>
     <div
-      class="scanline"
-      :class="{ 'dark-mode': isDark }"
-      :style="{ top: `${scanlinePosition}%` }"
-    ></div>
-
-    <!-- Matrix Animation -->
-    <div class="matrix-container">
-      <div
-        v-for="col in matrixColumns"
-        :key="col.id"
-        class="matrix-column"
-        :class="{ 'dark-mode': isDark }"
-        :style="{
-          left: col.left,
-          animationDuration: `${col.duration}s`,
-          animationDelay: `${col.delay}s`,
-        }"
-      >
-        {{ col.chars }}
-      </div>
-    </div>
-
-    <!-- Binary Flow -->
-    <div class="binary-flow">
-      <div class="binary-line">
-        <span
-          v-for="(char, i) in binaryChars"
-          :key="i"
-          class="binary-char"
-          :class="{ 'dark-mode': isDark }"
-        >
-          {{ char }}
-        </span>
-      </div>
-    </div>
-
-    <!-- Terminal Grid -->
-    <div class="terminal-grid" :class="{ 'dark-mode': isDark }"></div>
-
-    <!-- Glitch Overlay -->
-    <div class="glitch-overlay" :class="{ 'dark-mode': isDark }"></div>
-
-    <!-- Vintage Paper Texture (Light Mode) -->
-    <div v-if="!isDark" class="paper-texture"></div>
-
-    <!-- Terminal Background -->
-    <div class="terminal-background" :class="{ 'dark-mode': isDark }">
-      <div v-for="line in terminalLines" :key="line.id" class="terminal-line">
-        <span>{{ line.text }}</span>
-        <span v-if="line.showCursor" class="cursor-indicator" :class="{ 'dark-mode': isDark }"
-          >█</span
-        >
-      </div>
-    </div>
-
-    <!-- CRT Bezel Corner Decorations -->
-    <div class="crt-bezel top-left" :class="{ 'dark-mode': isDark }"></div>
-    <div class="crt-bezel top-right" :class="{ 'dark-mode': isDark }"></div>
-    <div class="crt-bezel bottom-left" :class="{ 'dark-mode': isDark }"></div>
-    <div class="crt-bezel bottom-right" :class="{ 'dark-mode': isDark }"></div>
-
-    <!-- Navbar -->
-    <nav
-      class="z-50 w-full border-b-2 shadow-lg terminal-nav transition-all duration-500"
-      :class="
-        isDark
-          ? 'border-green-500 bg-black/50 backdrop-blur shadow-green-500/30'
-          : 'border-orange-500 bg-amber-50/50 backdrop-blur shadow-orange-500/30'
-      "
+      id="top"
+      class="min-h-screen flex flex-col relative overflow-hidden transition-colors duration-500"
+      :class="isDark ? 'bg-black' : 'bg-[#f5e6d3]'"
+      :style="{
+        '--primary-color': themeColors.primary,
+        '--primary-rgb': themeColors.primaryRgb,
+        '--bg-color': themeColors.bg,
+      }"
     >
-      <NavBar />
-    </nav>
-
-    <!-- Main content -->
-    <main class="flex-grow overflow-auto relative z-20">
-      <router-view />
-    </main>
-
-    <!-- Footer -->
-    <footer class="mt-4 relative z-10">
-      <FooterPage />
-    </footer>
-
-    <!-- Scroll to top button -->
-    <transition name="slide-fade">
-      <div v-show="scrolled" class="fixed bottom-6 right-6 z-50">
-        <div
-          class="terminal-button group cursor-pointer"
-          :class="{ 'dark-mode': isDark }"
-          @click="scrollToTop"
-        >
-          <Icon
-            :icon="isDark ? 'mdi:chevron-up' : 'mdi:arrow-up-bold'"
-            class="transition-all duration-300 group-hover:-translate-y-1"
-            :class="isDark ? 'text-green-400' : 'text-orange-500'"
-            height="32"
-            width="32"
-          />
-          <span class="terminal-text" :class="{ 'dark-mode': isDark }">TOP</span>
+      <!-- Terminal Background -->
+      <div class="terminal-background" :class="{ 'dark-mode': isDark }">
+        <div v-for="line in terminalLines" :key="line.id" class="terminal-line">
+          <span>{{ line.text }}</span>
+          <span v-if="line.showCursor" class="cursor-indicator" :class="{ 'dark-mode': isDark }"
+            >█</span
+          >
         </div>
       </div>
-    </transition>
-  </div>
+
+      <!-- Navbar -->
+      <nav
+        class="z-50 w-full border-b-2 shadow-lg terminal-nav transition-all duration-500"
+        :class="
+          isDark
+            ? 'border-green-500 bg-black/50 backdrop-blur shadow-green-500/30'
+            : 'border-orange-500 bg-amber-50/50 backdrop-blur shadow-orange-500/30'
+        "
+      >
+        <NavBar />
+      </nav>
+
+      <!-- Main content -->
+      <main class="flex-grow overflow-auto relative z-20">
+        <router-view />
+      </main>
+
+      <!-- Footer -->
+      <footer class="mt-4 relative z-10">
+        <FooterPage />
+      </footer>
+
+      <!-- Scroll to top button -->
+      <transition name="slide-fade">
+        <div v-show="scrolled" class="fixed bottom-6 right-6 z-50">
+          <div
+            class="terminal-button group cursor-pointer"
+            :class="{ 'dark-mode': isDark }"
+            @click="scrollToTop"
+          >
+            <Icon
+              :icon="isDark ? 'mdi:chevron-up' : 'mdi:arrow-up-bold'"
+              class="transition-all duration-300 group-hover:-translate-y-1"
+              :class="isDark ? 'text-green-400' : 'text-orange-500'"
+              height="32"
+              width="32"
+            />
+            <span class="terminal-text" :class="{ 'dark-mode': isDark }">TOP</span>
+          </div>
+        </div>
+      </transition>
+    </div>
+  </BaseTerminalLayout>
 </template>
 
 <style scoped>
-/* CRT Screen Effect */
-.crt-screen {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background:
-    radial-gradient(ellipse at center, transparent 0%, rgba(255, 107, 0, 0.15) 100%),
-    repeating-linear-gradient(0deg, transparent 0px, rgba(255, 107, 0, 0.02) 1px, transparent 2px);
-  pointer-events: none;
-  z-index: 35;
-  animation: flicker 0.15s infinite alternate;
-}
-
-.crt-screen.dark-mode {
-  background:
-    radial-gradient(ellipse at center, transparent 0%, rgba(0, 0, 0, 0.7) 100%),
-    repeating-linear-gradient(0deg, transparent 0px, rgba(0, 255, 0, 0.03) 1px, transparent 2px);
-}
-
-@keyframes flicker {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.97;
-  }
-}
-
-/* CRT Scanline */
-.scanline {
-  position: fixed;
-  left: 0;
-  width: 100%;
-  height: 3px;
-  background: linear-gradient(
-    to bottom,
-    transparent 0%,
-    rgba(255, 107, 0, 0.3) 50%,
-    transparent 100%
-  );
-  pointer-events: none;
-  z-index: 36;
-  filter: blur(2px);
-}
-
-.scanline.dark-mode {
-  background: linear-gradient(
-    to bottom,
-    transparent 0%,
-    rgba(0, 255, 0, 0.4) 50%,
-    transparent 100%
-  );
-}
-
-/* Matrix Animation */
-.matrix-container {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  z-index: 1;
-  pointer-events: none;
-}
-
-.matrix-column {
-  position: absolute;
-  font-family: 'Courier New', monospace;
-  font-size: 14px;
-  color: rgba(255, 107, 0, 0.25);
-  text-shadow: 0 0 5px rgba(255, 107, 0, 0.4);
-  font-weight: bold;
-  white-space: pre;
-  line-height: 1.5;
-  animation: matrixFall linear infinite;
-}
-
-.matrix-column.dark-mode {
-  color: rgba(0, 255, 0, 0.3);
-  text-shadow: 0 0 5px rgba(0, 255, 0, 0.5);
-}
-
-@keyframes matrixFall {
-  0% {
-    transform: translateY(-100px);
-  }
-  100% {
-    transform: translateY(100vh);
-  }
-}
-
-/* Binary Flow */
-.binary-flow {
-  position: fixed;
-  top: 40%;
-  left: 0;
-  width: 100%;
-  height: 100px;
-  overflow: hidden;
-  z-index: 2;
-  opacity: 0.15;
-  pointer-events: none;
-}
-
-.binary-line {
-  display: flex;
-  gap: 10px;
-  white-space: nowrap;
-  animation: binaryScroll 20s linear infinite;
-}
-
-@keyframes binaryScroll {
-  0% {
-    transform: translateX(100%);
-  }
-  100% {
-    transform: translateX(-100%);
-  }
-}
-
-.binary-char {
-  font-family: 'Courier New', monospace;
-  font-size: 12px;
-  color: #ff6b00;
-  text-shadow: 0 0 3px rgba(255, 107, 0, 0.7);
-}
-
-.binary-char.dark-mode {
-  color: #00ff00;
-  text-shadow: 0 0 3px rgba(0, 255, 0, 0.7);
-}
-
-/* Terminal Grid */
-.terminal-grid {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background-image:
-    linear-gradient(rgba(255, 107, 0, 0.04) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 107, 0, 0.04) 1px, transparent 1px);
-  background-size: 20px 20px;
-  z-index: 1;
-  pointer-events: none;
-}
-
-.terminal-grid.dark-mode {
-  background-image:
-    linear-gradient(rgba(0, 255, 0, 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0, 255, 0, 0.05) 1px, transparent 1px);
-}
-
-/* Glitch Effect */
-.glitch-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: transparent;
-  z-index: 30;
-  pointer-events: none;
-  animation: glitch 5s infinite;
-}
-
-.glitch-overlay.dark-mode {
-  animation: glitchDark 5s infinite;
-}
-
-@keyframes glitch {
-  0%,
-  90%,
-  100% {
-    opacity: 0;
-  }
-  92% {
-    opacity: 1;
-    transform: translate(2px, 2px);
-    background: rgba(255, 107, 0, 0.05);
-  }
-  94% {
-    opacity: 1;
-    transform: translate(-2px, -2px);
-    background: rgba(255, 107, 0, 0.05);
-  }
-}
-
-@keyframes glitchDark {
-  0%,
-  90%,
-  100% {
-    opacity: 0;
-  }
-  92% {
-    opacity: 1;
-    transform: translate(2px, 2px);
-    background: rgba(0, 255, 0, 0.05);
-  }
-  94% {
-    opacity: 1;
-    transform: translate(-2px, -2px);
-    background: rgba(0, 255, 0, 0.05);
-  }
-}
-
-/* Vintage Paper Texture */
-.paper-texture {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background-image:
-    radial-gradient(circle at 20% 50%, transparent 0%, rgba(139, 69, 19, 0.02) 50%),
-    radial-gradient(circle at 80% 80%, transparent 0%, rgba(139, 69, 19, 0.02) 50%);
-  pointer-events: none;
-  z-index: 3;
-  opacity: 0.5;
-}
-
 /* Terminal Background */
 .terminal-background {
   position: fixed;
@@ -687,77 +409,6 @@ const scrollToTop = () => {
   25%,
   75% {
     opacity: 0;
-  }
-}
-
-/* CRT Bezel Corners */
-.crt-bezel {
-  position: fixed;
-  width: 40px;
-  height: 40px;
-  border: 2px solid rgba(255, 107, 0, 0.4);
-  z-index: 37;
-  pointer-events: none;
-}
-
-.crt-bezel.dark-mode {
-  border-color: rgba(0, 255, 0, 0.4);
-}
-
-.crt-bezel.top-left {
-  top: 10px;
-  left: 10px;
-  border-right: none;
-  border-bottom: none;
-  border-top-left-radius: 8px;
-}
-
-.crt-bezel.top-right {
-  top: 10px;
-  right: 10px;
-  border-left: none;
-  border-bottom: none;
-  border-top-right-radius: 8px;
-}
-
-.crt-bezel.bottom-left {
-  bottom: 10px;
-  left: 10px;
-  border-right: none;
-  border-top: none;
-  border-bottom-left-radius: 8px;
-}
-
-.crt-bezel.bottom-right {
-  bottom: 10px;
-  right: 10px;
-  border-left: none;
-  border-top: none;
-  border-bottom-right-radius: 8px;
-}
-
-/* Terminal Nav */
-.terminal-nav {
-  position: relative;
-}
-
-.terminal-nav::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 2px;
-  background: linear-gradient(90deg, transparent 0%, var(--primary-color) 50%, transparent 100%);
-  animation: borderScan 3s linear infinite;
-}
-
-@keyframes borderScan {
-  0% {
-    transform: translateX(-100%);
-  }
-  100% {
-    transform: translateX(100%);
   }
 }
 
