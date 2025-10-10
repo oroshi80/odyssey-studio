@@ -5,21 +5,13 @@ import FooterPage from '@/components/FooterPage.vue'
 import { Icon } from '@iconify/vue'
 import { commands } from '@/utils/TerminalCmd'
 import BaseTerminalLayout from '@/components/layout/BaseTerminalLayout.vue'
+import { useTerminalEffects } from '@/composable/useTerminalEffects'
 
-// Theme detection - checks for dark mode
-const isDark = ref(false)
+const { isDark, scrolled } = useTerminalEffects()
 
-const binaryInterval = ref<number>()
-// const scanlineInterval = ref<number>()
-
-const scrolled = ref(false)
 const showNavbar = ref(true)
 const lastScrollY = ref(0)
-const matrixColumns = ref<
-  Array<{ id: number; left: string; duration: number; delay: number; chars: string }>
->([])
-const binaryChars = ref<string[]>([])
-const scanlinePosition = ref(0)
+
 const terminalLines = ref<Array<{ id: number; text: string; type: string; showCursor?: boolean }>>(
   [],
 )
@@ -157,36 +149,6 @@ const checkTheme = () => {
       globalThis.matchMedia('(prefers-color-scheme: dark)').matches)
 }
 
-const generateBinary = () => {
-  const chars: string[] = []
-  const array = new Uint32Array(200)
-  globalThis.crypto.getRandomValues(array)
-
-  for (let i = 0; i < 200; i++) {
-    chars.push(array[i] % 2 === 0 ? '1' : '0')
-  }
-  binaryChars.value = chars
-}
-
-const getRandomMatrixChar = (): string => {
-  const array = new Uint32Array(2)
-  globalThis.crypto.getRandomValues(array)
-
-  // First random value decides branch
-  if (array[0] % 2 === 0) {
-    // Second random value decides 0 or 1
-    return array[1] % 2 === 0 ? '1' : '0'
-  }
-
-  // Random uppercase letter A–Z
-  const letterCode = 65 + (array[0] % 26)
-  return String.fromCodePoint(letterCode)
-}
-
-const getMatrixChars = (): string => {
-  return Array.from({ length: 15 }, getRandomMatrixChar).join('\n')
-}
-
 // Computed styles based on theme
 const themeColors = computed(() => {
   if (isDark.value) {
@@ -206,16 +168,6 @@ const themeColors = computed(() => {
   }
 })
 
-//Smoother Scanline Animation
-let scanlineAnimationFrame: number | null = null
-// let lastScanlineUpdate = 0
-
-const animateScanline = () => {
-  scanlinePosition.value = (scanlinePosition.value + 0.4) % 100 // Very small increment
-
-  scanlineAnimationFrame = requestAnimationFrame(animateScanline)
-}
-
 onMounted(() => {
   globalThis.addEventListener('scroll', handleScroll)
   checkTheme()
@@ -226,37 +178,12 @@ onMounted(() => {
 
   globalThis.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', checkTheme)
 
-  // Initialize matrix
-  matrixColumns.value = Array.from({ length: 30 }, (_, i) => ({
-    id: i,
-    left: `${(i / 30) * 100}%`,
-    duration: 3 + Math.random() * 2,
-    delay: Math.random() * 2,
-    chars: getMatrixChars(),
-  }))
-
-  generateBinary()
-  binaryInterval.value = setInterval(generateBinary, 3000)
-
-  // scanlineInterval.value = setInterval(() => {
-  //   scanlinePosition.value = (scanlinePosition.value + 1) % 100
-  // }, 50)
-  // Start scanline animation
-  scanlineAnimationFrame = requestAnimationFrame(animateScanline)
-
   // Start terminal
   setTimeout(executeCommand, 1000)
 })
 
 onUnmounted(() => {
   globalThis.removeEventListener('scroll', handleScroll)
-  // Clean up intervals and animations
-  if (binaryInterval.value) {
-    clearInterval(binaryInterval.value)
-  }
-  if (scanlineAnimationFrame !== null) {
-    cancelAnimationFrame(scanlineAnimationFrame)
-  }
 })
 
 const scrollToTop = () => {
