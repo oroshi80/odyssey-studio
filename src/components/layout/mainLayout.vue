@@ -157,17 +157,29 @@ const checkTheme = () => {
 }
 
 const generateBinary = () => {
-  binaryChars.value = Array.from({ length: 200 }, () => (Math.random() > 0.5 ? '1' : '0'))
+  const chars: string[] = []
+  const array = new Uint32Array(200)
+  globalThis.crypto.getRandomValues(array)
+
+  for (let i = 0; i < 200; i++) {
+    chars.push(array[i] % 2 === 0 ? '1' : '0')
+  }
+  binaryChars.value = chars
 }
 
 const getRandomMatrixChar = (): string => {
-  const rand = Math.random()
+  const array = new Uint32Array(2)
+  globalThis.crypto.getRandomValues(array)
 
-  if (rand > 0.5) {
-    return Math.random() > 0.5 ? '1' : '0'
+  // First random value decides branch
+  if (array[0] % 2 === 0) {
+    // Second random value decides 0 or 1
+    return array[1] % 2 === 0 ? '1' : '0'
   }
 
-  return String.fromCodePoint(65 + Math.floor(Math.random() * 26))
+  // Random uppercase letter A–Z
+  const letterCode = 65 + (array[0] % 26)
+  return String.fromCodePoint(letterCode)
 }
 
 const getMatrixChars = (): string => {

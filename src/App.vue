@@ -211,8 +211,11 @@ const buildSmoothPath = (linePoints: Array<{ x: number; y: number }>) => {
 }
 
 const addTrailLine = (path: string) => {
+  const array = new Uint32Array(1)
+  globalThis.crypto.getRandomValues(array)
+
   trailLines.value.push({
-    id: Date.now() + Math.random(),
+    id: Date.now() + array[0], // secure random addition
     path,
     opacity: 0.8,
   })
