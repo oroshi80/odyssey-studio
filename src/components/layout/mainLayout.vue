@@ -17,6 +17,14 @@ const terminalLines = ref<Array<{ id: number; text: string; type: string; showCu
 )
 const terminalLineCounter = ref(0)
 
+// Returns a number in [0, 1)
+const secureRandom = (): number => {
+  const array = new Uint32Array(1)
+  window.crypto.getRandomValues(array)
+  return array[0] / (0xffffffff + 1)
+}
+const secureRandomInt = (max: number): number => Math.floor(secureRandom() * max)
+
 const typeCommand = async (command: string, delay = 40) => {
   const prompt = 'root@odyssey-studio:~# '
 
@@ -42,7 +50,8 @@ const typeCommand = async (command: string, delay = 40) => {
 }
 
 const executeCommand = async () => {
-  const randomCommand = commands[Math.floor(Math.random() * commands.length)]
+  // const randomCommand = commands[Math.floor(Math.random() * commands.length)]
+  const randomCommand = commands[secureRandomInt(commands.length)]
 
   // Type the command after the prompt
   await typeCommand(randomCommand.cmd, 40)
@@ -92,10 +101,12 @@ const executeCommand = async () => {
   }
 
   // Wait before next command
-  await new Promise((resolve) => setTimeout(resolve, 3000 + Math.random() * 4000))
+  // await new Promise((resolve) => setTimeout(resolve, 3000 + Math.random() * 4000))
+  await new Promise((resolve) => setTimeout(resolve, 3000 + secureRandom() * 4000))
 
   // Sometimes clear the screen
-  if (Math.random() > 0.7) {
+  // if (Math.random() > 0.7) {
+  if (secureRandom() > 0.7) {
     // Type clear command (the prompt is already there)
     const promptLine = terminalLines.value.find((line) => line.type === 'prompt')
     if (promptLine) {
